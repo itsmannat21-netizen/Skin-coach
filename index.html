@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#edf4ee">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Skin Coach">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skin Coach — Learn Your Skin</title>
+<style>
+:root{
+  --bg:#f6f7f3; --card:#ffffff; --ink:#18312b; --muted:#687771;
+  --accent:#78a58e; --accent2:#dcebe3; --line:#e2e8e4; --danger:#9b4d4d;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea{font:inherit} button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 22px}
+.logo{font-weight:800;font-size:20px;display:flex;gap:9px;align-items:center}.logo span{width:30px;height:30px;border-radius:10px;background:var(--accent2);display:grid;place-items:center}
+nav{display:flex;gap:6px;flex-wrap:wrap} nav button{border:0;background:transparent;padding:9px 12px;border-radius:12px;color:var(--muted)} nav button.active,nav button:hover{background:#e8efe9;color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;background:#edf3ee;border:1px solid var(--line);border-radius:28px;padding:34px;align-items:center}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:#628172;font-weight:800}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.02;margin:12px 0}.hero p{font-size:17px;line-height:1.65;color:var(--muted);max-width:620px}
+.hero-art{min-height:260px;border-radius:24px;background:linear-gradient(145deg,#dbe9df,#f7e9df);display:grid;place-items:center;font-size:110px}
+.btn{border:0;border-radius:14px;padding:12px 17px;font-weight:750;background:var(--ink);color:white}.btn.secondary{background:white;color:var(--ink);border:1px solid var(--line)}.btn.green{background:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}.card h3{margin:8px 0}.card p{color:var(--muted);line-height:1.55;margin-bottom:0}
+.icon{font-size:25px}.section{display:none}.section.active{display:block}.section-title{margin:28px 0 15px}.section-title h2{margin:0 0 5px}.section-title p{margin:0;color:var(--muted)}
+.chat{display:flex;flex-direction:column;gap:12px;min-height:360px}.bubble{padding:14px 16px;border-radius:17px;max-width:85%;line-height:1.55}.bot{background:#edf3ee}.user{background:var(--ink);color:white;align-self:flex-end}.chatbar{display:flex;gap:8px;margin-top:10px}.chatbar input{flex:1;border:1px solid var(--line);border-radius:14px;padding:13px;background:white}.chatbar button{border:0;border-radius:14px;padding:0 18px;background:var(--accent);color:white;font-weight:800}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:13px;font-weight:750}.field input,.field textarea,.field select{padding:12px;border:1px solid var(--line);border-radius:13px;background:white}.field.full{grid-column:1/-1}
+.routine{display:grid;grid-template-columns:1fr 1fr;gap:16px}.step{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}.num{width:29px;height:29px;border-radius:50%;background:var(--accent2);display:grid;place-items:center;font-weight:800;flex:none}
+.tag{display:inline-block;padding:5px 9px;border-radius:999px;background:#edf3ee;color:#557364;font-size:12px;font-weight:750;margin:3px}
+.search{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;background:white;margin-bottom:14px}
+.ingredient{cursor:pointer}.ingredient:hover{border-color:#b8cdbf}
+.warning{background:#fff5f2;border:1px solid #f0d8d2;color:#74413c;border-radius:16px;padding:14px;line-height:1.5;margin-top:18px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:28px 0}
+@media(max-width:750px){.app{padding:12px}.hero{grid-template-columns:1fr;padding:24px}.hero-art{min-height:180px}.grid,.routine,.formgrid{grid-template-columns:1fr}nav{overflow:auto;flex-wrap:nowrap}nav button{white-space:nowrap}.field.full{grid-column:auto}}
+
+.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.check{border:1px solid var(--line);border-radius:13px;padding:11px;background:white}
+.check input{margin-right:7px}
+.result{margin-top:15px}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:750px){.profile-grid,.checks{grid-template-columns:1fr}}
+
+/* V3 dashboard polish */
+.app{max-width:1160px}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(246,247,243,.94);backdrop-filter:blur(12px)}
+.progress-wrap{height:5px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:0 0 16px}
+.progress-bar{height:100%;width:0;background:var(--accent);transition:width .35s}
+.dashboard{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:18px}
+.metric{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.metric:last-child{border-bottom:0}
+.metric strong{font-size:22px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:#edf3ee;font-size:12px;font-weight:800}
+.timeline{display:flex;gap:10px;overflow:auto;padding:4px 0}
+.day{min-width:62px;border:1px solid var(--line);background:white;border-radius:14px;padding:9px;text-align:center}
+.day.done{background:#e5f0e8;border-color:#c8ddcf}.day small{display:block;color:var(--muted);font-size:10px}.day b{font-size:18px}
+.onboard{position:fixed;inset:0;background:rgba(20,38,31,.42);z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+.onboard.show{display:flex}.modal{background:white;max-width:620px;width:100%;border-radius:26px;padding:26px;box-shadow:0 25px 70px rgba(0,0,0,.18)}
+.stepdots{display:flex;gap:6px;margin:12px 0 20px}.dot{height:5px;flex:1;background:#e3e9e5;border-radius:9px}.dot.on{background:var(--accent)}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{border:1px solid var(--line);background:white;border-radius:15px;padding:13px;text-align:left}.choice.selected{border-color:#80a992;background:#edf4ef}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #cbd6cf;border-radius:17px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:11px 15px;border-radius:999px;z-index:40;display:none}
+@media(max-width:750px){.dashboard{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr}}
+
+.assessment{display:grid;grid-template-columns:1fr 1fr;gap:14px}.assessment .card{height:100%}
+.routine-card{position:relative;overflow:hidden}.routine-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.reason{background:#f5f8f5;border-radius:13px;padding:11px;margin-top:10px;color:#53645d;font-size:13px;line-height:1.5}
+.notice{font-size:13px;color:var(--muted);line-height:1.55}
+.step-toggle{display:flex;align-items:center;gap:9px;padding:10px 0}.step-toggle input{width:18px;height:18px}
+@media(max-width:750px){.assessment{grid-template-columns:1fr}}
+
+.consult-wrap{max-width:900px;margin:auto}.consult-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:15px}.consult-progress{height:7px;background:#e7ede9;border-radius:99px;overflow:hidden}.consult-progress>div{height:100%;background:var(--accent);transition:.3s}.question-card{background:white;border:1px solid var(--line);border-radius:24px;padding:25px}.question-card h2{margin:5px 0 8px}.answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.answer{border:1px solid var(--line);background:white;border-radius:16px;padding:14px;text-align:left;line-height:1.35}.answer:hover,.answer.sel{border-color:#82a993;background:#edf4ef}.consult-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px}.summary-item{background:#f5f8f5;border-radius:15px;padding:14px}.summary-item small{color:var(--muted);display:block;margin-bottom:5px}.confidence{font-size:12px;color:#557364;font-weight:800}.adjust{display:flex;gap:9px;flex-wrap:wrap}.adjust button{border:1px solid var(--line);background:white;border-radius:12px;padding:9px 12px}.adjust button:hover{background:#edf3ee}
+@media(max-width:750px){.answer-grid,.consult-summary{grid-template-columns:1fr}.consult-head{align-items:flex-start;flex-direction:column}}
+
+.v6grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.v6card{background:white;border:1px solid var(--line);border-radius:20px;padding:19px}
+.scan-zone{border:2px dashed #bfd0c5;border-radius:20px;padding:28px;text-align:center;background:#f7faf7}.scan-zone input{display:none}
+.photo-preview{max-width:100%;max-height:330px;border-radius:16px;margin-top:14px;display:none}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compare div{background:#f5f8f5;border-radius:14px;padding:12px}.score{font-size:34px;font-weight:850}.history-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:750px){.v6grid,.compare{grid-template-columns:1fr}}
+
+.v7search{display:flex;gap:9px;margin-bottom:15px}.v7search input{flex:1;padding:13px;border:1px solid var(--line);border-radius:14px;background:white}
+.kbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.kbcard{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;cursor:pointer}.kbcard:hover{border-color:#a8c1b1;transform:translateY(-1px)}.kbcard h3{margin:7px 0}.kbcard p{color:var(--muted);font-size:13px;line-height:1.5}.evidence{font-size:11px;font-weight:800;letter-spacing:.04em}.evidence.strong{color:#4e775f}.evidence.moderate{color:#876b3d}.evidence.limited{color:#86605a}
+.detail{background:white;border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:15px;line-height:1.65}.detail h3{margin-top:0}.rule{padding:11px 13px;background:#f5f8f5;border-radius:13px;margin:8px 0}.coach-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.coach-chip{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 11px;font-size:12px}.coach-chip:hover{background:#edf3ee}
+@media(max-width:800px){.kbgrid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.kbgrid{grid-template-columns:1fr}}
+
+.product-score{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center}.score-ring{border:7px solid #dfeae3;border-radius:50%;width:150px;height:150px;display:flex;align-items:center;justify-content:center;text-align:center}.score-ring b{font-size:36px}.inci-list{columns:2;column-gap:25px}.inci-item{break-inside:avoid;padding:8px 0;border-bottom:1px solid #edf0ed}.inci-item b{display:block}.inci-item span{font-size:12px;color:var(--muted)}.mutedbox{background:#f5f8f5;border-radius:14px;padding:13px;font-size:13px;line-height:1.55}.factor{padding:12px 0;border-bottom:1px solid var(--line)}@media(max-width:700px){.product-score{grid-template-columns:1fr}.inci-list{columns:1}}
+
+.skin-type-card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px}.skin-type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.qcard{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.option-row{display:flex;gap:9px;flex-wrap:wrap}.option-row button{border:1px solid var(--line);background:white;border-radius:14px;padding:11px 13px;cursor:pointer}.option-row button.selected{background:#edf4ee;border-color:#8eaa97;font-weight:800}.machine-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.confidence{display:inline-block;border-radius:999px;padding:5px 9px;background:#eef3ef;font-size:11px;font-weight:800}.decision{border-left:4px solid #a9c1b0;padding:12px 14px;background:#f6f9f6;border-radius:12px;margin:10px 0}.closed-card{border:2px solid #b8cdbd}.timeline{counter-reset:step}.timeline .decision:before{counter-increment:step;content:counter(step);display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:50%;background:#e7efe9;font-weight:800;margin-right:8px}
+@media(max-width:800px){.skin-type-grid,.machine-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.skin-type-grid,.machine-grid{grid-template-columns:1fr}}
+
+.face-intelligence-v15{display:grid;grid-template-columns:1fr 1fr;gap:16px}.region-grid-v15{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.region-card-v15{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.meter-v15{height:8px;background:#e8ede8;border-radius:999px;overflow:hidden;margin-top:8px}.meter-v15 span{display:block;height:100%;transition:width .4s}.privacy-v15{background:#f8f6ed;border-radius:15px;padding:14px;font-size:13px;line-height:1.5}.scan-controls-v15{display:flex;gap:8px;flex-wrap:wrap}.camera-box-v15{background:#111;border-radius:20px;min-height:300px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}.camera-box-v15 video{width:100%;height:100%;object-fit:cover}.scan-overlay-v15{position:absolute;inset:12%;border:2px solid rgba(255,255,255,.85);border-radius:42%}.scan-status-v15{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(0,0,0,.65);color:#fff;padding:10px;border-radius:12px;font-size:12px}@media(max-width:760px){.face-intelligence-v15{grid-template-columns:1fr}.region-grid-v15{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+<header>
+  <div class="logo"><span>🌿</span> Skin Coach</div>
+  <nav>
+    <button class="nav active" data-page="home">Home</button>
+    <button class="nav" data-page="coach">Coach</button><button class="nav" data-page="consult">Consult</button>
+    <button class="nav" data-page="routine">Routine</button><button class="nav" data-page="plan">My Plan</button>
+    <button class="nav" data-page="learn">Learn</button>
+    <button class="nav" data-page="journal">Journal</button><button class="nav" data-page="profile">My Skin</button><button class="nav" data-page="analyzer">Product</button><button class="nav" data-page="insights">Insights</button><button class="nav" data-page="knowledge">Knowledge</button><button class="nav" data-page="acnecoach">Acne Coach</button>
+  </nav>
+</header>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+</div>
+
+<section id="home" class="section active">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Educational skin companion</div>
+      <h1>Understand your skin without the overwhelm.</h1>
+      <p>Learn what skincare ingredients do, build a simple routine, ask questions, and keep a gentle record of what works for you.</p>
+      <div class="actions"><button class="btn green" onclick="showPage('consult')">Start Skin Check-in</button><button class="btn secondary" onclick="showPage('plan');generatePlan()">View my plan</button></div>
+    </div>
+    <div class="hero-art">🫧🌱</div>
+  </div>
+
+  <div class="dashboard">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div><span class="pill">🌱 Your dashboard</span><h2 style="margin:10px 0 4px">Small steps, consistently.</h2><p style="margin:0;color:var(--muted)">Your goal is understanding your skin, not chasing perfection.</p></div></div>
+      <div class="timeline" id="weekTrack" style="margin-top:18px"></div>
+      <div class="actions"><button class="btn green" onclick="completeToday()">✓ Mark today's routine complete</button><button class="btn secondary" onclick="showPage('journal')">Add a journal note</button></div>
+    </div>
+    <div class="card">
+      <h3>Today's snapshot</h3>
+      <div class="metric"><span>Routine streak</span><strong id="streak">0</strong></div>
+      <div class="metric"><span>Journal entries</span><strong id="journalCount">0</strong></div>
+      <div class="metric"><span>Profile</span><strong id="profileStatus">—</strong></div>
+      <p class="small">Streaks are just a consistency aid. Missing a day is completely okay.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>📝 Prepare for a professional visit</h3><p>Save your main concern, when it started, products tried, and what changed. A clear timeline can make a real appointment more useful.</p><div class="actions"><button class="btn secondary" onclick="showPage('journal')">Start timeline</button></div></div>
+  <div class="card" style="margin-top:16px"><h3>🛡️ Safety-first by design</h3><p>The coach explains possibilities and skincare concepts without pretending to diagnose. It encourages professional help for concerning symptoms and avoids unnecessary product stacking.</p></div>
+  <div class="grid">
+    <div class="card"><div class="icon">💬</div><h3>Coach</h3><p>Get beginner-friendly explanations instead of confusing skincare jargon.</p></div>
+    <div class="card"><div class="icon">🧴</div><h3>Routine</h3><p>Start with the basics and add targeted steps only when they make sense.</p></div>
+    <div class="card"><div class="icon">🔬</div><h3>Learn</h3><p>Explore ingredients, what they generally do, and common precautions.</p></div>
+  </div>
+</section>
+
+<section id="coach" class="section">
+  <div class="section-title"><h2>Ask the Skin Coach</h2><p>A simple educational coach — not a diagnosis tool.</p></div>
+  <div class="card chat" id="chat">
+    <div class="bubble bot">Hi! 🌿 Tell me what you're trying to understand about your skin. I'll keep the explanation simple and practical.</div>
+    <div class="bubble bot"><b>Try:</b> “What does salicylic acid do?” or “How do I make a basic routine?”</div>
+  </div>
+  <div class="chatbar"><input id="chatInput" placeholder="Ask a skincare question…" /><button onclick="askCoach()">Ask</button></div>
+  <div class="warning">This prototype provides general education. It cannot diagnose skin conditions. For severe, persistent, rapidly changing, painful, or otherwise concerning symptoms, involve a parent/guardian when appropriate and seek professional medical advice.</div>
+</section>
+
+<section id="routine" class="section">
+  <div class="section-title"><h2>Routine Builder</h2><p>Build the simplest useful routine first.</p></div>
+  <div class="card">
+    <div class="formgrid">
+      <div class="field"><label>Skin feels mostly</label><select id="feel"><option>Balanced</option><option>Dry</option><option>Oily</option><option>Combination</option><option>Sensitive / easily irritated</option></select></div>
+      <div class="field"><label>Main goal</label><select id="goal"><option>Keep things simple</option><option>Breakouts</option><option>Dryness</option><option>Redness / irritation</option><option>Uneven-looking tone</option></select></div>
+    </div>
+    <div class="actions"><button class="btn green" onclick="buildRoutine()">Build my routine</button></div>
+  </div>
+  <div id="routineResult" class="routine" style="margin-top:16px"></div>
+</section>
+
+
+
+<section id="consult" class="section">
+  <div class="consult-wrap">
+    <div class="consult-head">
+      <div><span class="pill">🩺 Guided skin check-in</span><h2 style="margin:8px 0 3px">Let's understand your goals.</h2><p class="small">A structured educational questionnaire — not a medical diagnosis.</p></div>
+      <span class="confidence" id="qCount">1 / 8</span>
+    </div>
+    <div class="consult-progress"><div id="qProgress" style="width:12.5%"></div></div>
+    <div id="questionArea" style="margin-top:16px"></div>
+  </div>
+</section>
+<section id="plan" class="section">
+  <div class="section-title"><h2>Your Personalized Skin Plan</h2><p>A conservative starting plan based on what you told Skin Coach.</p></div>
+  <div class="card" style="margin-bottom:16px"><h3>Want a deeper plan?</h3><p class="notice">Take the guided check-in so the app can organize your goals, routine experience, and safety answers before suggesting a starting plan.</p><div class="actions"><button class="btn green" onclick="showPage('consult')">Start / Update Check-in</button></div></div><div id="planContent"></div>
+  <div class="warning">This plan is educational, not a diagnosis or prescription. If your skin is persistently painful, rapidly changing, severely inflamed, infected-looking, or otherwise concerning, seek appropriate professional medical care.</div>
+</section>
+
+<section id="insights" class="section">
+  <div class="section-title"><h2>Skin Insights</h2><p>A private, gentle place to observe patterns over time.</p></div>
+  <div class="v6grid">
+    <div class="v6card">
+      <span class="pill">📷 Optional photo check</span>
+      <h3>Describe what you can see</h3>
+      <p class="notice">Photos can be affected by lighting, camera settings and filters. This prototype does not diagnose skin conditions from images.</p>
+      <label class="scan-zone" style="display:block;cursor:pointer">
+        <div style="font-size:42px">📸</div><b>Choose a photo</b><div class="small">Stored only in your browser preview; no upload is performed by this prototype.</div>
+        <input type="file" accept="image/*" onchange="previewPhoto(event)">
+        <img id="photoPreview" class="photo-preview">
+      </label>
+      <div id="photoNote" class="reason" style="display:none"></div>
+    </div>
+    <div class="v6card">
+      <span class="pill">📈 Pattern view</span>
+      <h3>Your recent check-ins</h3>
+      <div id="insightStats"></div>
+      <div class="actions"><button class="btn green" onclick="showPage('journal')">Add check-in</button><button class="btn secondary" onclick="showPage('plan');generatePlan()">Review plan</button></div>
+    </div>
+  </div>
+  <div class="v6card" style="margin-top:16px">
+    <h3>What the app can safely do</h3>
+    <div class="compare">
+      <div><b>✓ Helpful</b><p class="notice">Track routines, explain ingredients, organize questions, describe visible features cautiously, and help you prepare for a clinician visit.</p></div>
+      <div><b>✕ Not a diagnosis</b><p class="notice">A photo or questionnaire cannot reliably establish a medical diagnosis. Concerning symptoms should be assessed by an appropriate healthcare professional.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="knowledge" class="section">
+  <div class="section-title"><h2>Skin Knowledge Hub</h2><p>A structured mini-library: learn the “what”, “why”, evidence level, and safety notes.</p></div>
+  <div class="mutedbox" style="margin-bottom:14px"><b>Expanded INCI library:</b> 103 common ingredients plus curated skin topics.</div><div class="v7search"><input id="kbSearch" placeholder="Search acne, barrier, sunscreen, niacinamide…" oninput="renderKB()"></div>
+  <div class="coach-chips">
+    <button class="coach-chip" onclick="kbFilter('all')">All</button>
+    <button class="coach-chip" onclick="kbFilter('concern')">Concerns</button>
+    <button class="coach-chip" onclick="kbFilter('ingredient')">Ingredients</button>
+    <button class="coach-chip" onclick="kbFilter('routine')">Routine basics</button>
+    <button class="coach-chip" onclick="kbFilter('safety')">Safety</button>
+  </div>
+  <div id="kbGrid" class="kbgrid"></div>
+  <div id="kbDetail"></div>
+</section>
+
+<section id="acnecoach" class="section">
+  <div class="section-title"><h2>🔬 Closed-Comedone Coach</h2><p>A question-led pathway focused on clogged pores and closed comedones—not a pretend diagnosis machine.</p></div>
+
+  <div class="card">
+    <h3>First: understand your skin type</h3>
+    <p class="notice">Skin type can shift with weather, hormones, products and routine. It is useful context, not a permanent medical label.</p>
+    <div class="skin-type-grid">
+      <div class="skin-type-card"><b>Dry</b><p class="small">Often feels tight or rough; may have less visible oil.</p></div>
+      <div class="skin-type-card"><b>Oily</b><p class="small">More shine/oil across much of the face.</p></div>
+      <div class="skin-type-card"><b>Combination</b><p class="small">Oilier areas alongside normal or drier areas.</p></div>
+      <div class="skin-type-card"><b>Normal</b><p class="small">Generally comfortable without pronounced oiliness or dryness.</p></div>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <span class="pill">Question 1 of 6</span>
+    <h3>Where are the bumps?</h3>
+    <div class="option-row" id="q1">
+      <button onclick="chooseAcne('location','forehead',this)">Forehead</button>
+      <button onclick="chooseAcne('location','cheeks',this)">Cheeks</button>
+      <button onclick="chooseAcne('location','chin/jaw',this)">Chin / jaw</button>
+      <button onclick="chooseAcne('location','nose',this)">Nose</button>
+      <button onclick="chooseAcne('location','many areas',this)">Many areas</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <span class="pill">Question 2 of 6</span>
+    <h3>What do they mostly look/feel like?</h3>
+    <div class="option-row" id="q2">
+      <button onclick="chooseAcne('lesion','tiny flesh-colored bumps',this)">Tiny flesh-colored bumps</button>
+      <button onclick="chooseAcne('lesion','blackheads',this)">Blackheads</button>
+      <button onclick="chooseAcne('lesion','red pimples',this)">Red pimples</button>
+      <button onclick="chooseAcne('lesion','painful deep bumps',this)">Painful/deep bumps</button>
+      <button onclick="chooseAcne('lesion','itchy uniform bumps',this)">Itchy, very uniform bumps</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <span class="pill">Question 3 of 6</span>
+    <h3>How does your skin usually feel a few hours after washing?</h3>
+    <div class="option-row" id="q3">
+      <button onclick="chooseAcne('type','dry',this)">Tight / dry</button>
+      <button onclick="chooseAcne('type','oily',this)">Very shiny / oily</button>
+      <button onclick="chooseAcne('type','combination',this)">Oily in some areas, dry in others</button>
+      <button onclick="chooseAcne('type','normal',this)">Comfortable / balanced</button>
+      <button onclick="chooseAcne('type','unknown',this)">Not sure</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <span class="pill">Question 4 of 6</span>
+    <h3>Which routine factors apply?</h3>
+    <div class="option-row" id="q4">
+      <button onclick="toggleAcne('heavy',this)">Heavy/occlusive products</button>
+      <button onclick="toggleAcne('manyactives',this)">Many active products</button>
+      <button onclick="toggleAcne('scrubbing',this)">Frequent scrubbing</button>
+      <button onclick="toggleAcne('newproducts',this)">Started after new products</button>
+      <button onclick="toggleAcne('none',this)">None / not sure</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <span class="pill">Question 5 of 6</span>
+    <h3>How long has this been happening?</h3>
+    <div class="option-row" id="q5">
+      <button onclick="chooseAcne('duration','less than a month',this)">Less than a month</button>
+      <button onclick="chooseAcne('duration','1–3 months',this)">1–3 months</button>
+      <button onclick="chooseAcne('duration','more than 3 months',this)">More than 3 months</button>
+      <button onclick="chooseAcne('duration','keeps returning',this)">Keeps returning</button>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <span class="pill">Question 6 of 6</span>
+    <h3>Any warning signs?</h3>
+    <div class="option-row" id="q6">
+      <button onclick="chooseAcne('redflag','none',this)">No</button>
+      <button onclick="chooseAcne('redflag','painful/deep',this)">Painful/deep lesions</button>
+      <button onclick="chooseAcne('redflag','rapid/change',this)">Rapidly changing or unusual</button>
+      <button onclick="chooseAcne('redflag','significant reaction',this)">Significant swelling/reaction</button>
+    </div>
+  </div>
+
+  <button class="btn green" onclick="generateAcnePlan()">Generate my pathway</button>
+  <div id="acneResult" style="margin-top:16px"></div>
+</section>
+<section id="learn" class="section">
+  <div class="section-title"><h2>Ingredient Library</h2><p>Tap an ingredient to get the beginner explanation.</p></div>
+  <input class="search" id="search" placeholder="Search ingredients…" oninput="renderIngredients()" />
+  <div class="grid" id="ingredients"></div>
+</section>
+
+
+<section id="profile" class="section">
+  <div class="section-title"><h2>My Skin Profile</h2><p>Tell the coach about your skin once, then use it to personalize explanations.</p></div>
+  <div class="card">
+    <div class="profile-grid">
+      <div class="field"><label>Skin feels mostly</label><select id="pFeel"><option>Balanced</option><option>Dry</option><option>Oily</option><option>Combination</option><option>Sensitive / easily irritated</option></select></div>
+      <div class="field"><label>Main concern</label><select id="pConcern"><option>Keeping skin comfortable</option><option>Breakouts</option><option>Dryness</option><option>Redness / irritation</option><option>Uneven-looking tone</option></select></div>
+      <div class="field full"><label>What do you currently use?</label><textarea id="pProducts" rows="3" placeholder="Example: gentle cleanser, moisturizer, sunscreen"></textarea></div>
+    </div>
+    <div class="actions"><button class="btn green" onclick="saveProfile()">Save my profile</button></div>
+    <p id="profileSaved" class="small"></p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>How personalization works</h3>
+    <p>The prototype uses your answers to make its educational suggestions more relevant. It does not diagnose you or decide what medical condition you have.</p>
+  </div>
+</section>
+
+<section id="analyzer" class="section">
+  <div class="section-title"><h2>Product Analyzer</h2><p>Paste a product name or ingredient list. This prototype explains common ingredient functions.</p></div>
+  <div class="card">
+    <div class="field"><label>Product / ingredient list</label><textarea id="productText" rows="7" placeholder="Paste ingredients here, or type ingredients such as niacinamide, glycerin, salicylic acid..."></textarea></div>
+    <div class="actions"><button class="btn green" onclick="analyzeProduct()">Analyze</button></div>
+  </div>
+  <div id="productResult" class="result"></div>
+</section>
+<section id="journal" class="section">
+  <div class="section-title"><h2>Skin Journal</h2><p>Track your routine and how your skin feels — without obsessing over it.</p></div>
+  <div class="card">
+    <div class="formgrid">
+      <div class="field"><label>Date</label><input id="jdate" type="date" /></div>
+      <div class="field"><label>How does your skin feel?</label><select id="jfeel"><option>Comfortable</option><option>Dry</option><option>Oily</option><option>Irritated</option><option>Other</option></select></div>
+      <div class="field full"><label>Notes</label><textarea id="jnotes" rows="4" placeholder="What changed? What products did you use?"></textarea></div>
+    </div>
+    <div class="actions"><button class="btn green" onclick="saveJournal()">Save entry</button></div>
+  </div>
+  <div id="entries" style="margin-top:16px"></div>
+</section>
+
+
+<div class="onboard" id="onboard">
+  <div class="modal">
+    <span class="pill">🌿 Welcome to Skin Coach</span>
+    <h2 id="obTitle">Let's understand your skin.</h2>
+    <p id="obText" style="color:var(--muted);line-height:1.6">This takes about a minute. We’ll use your answers to personalize the educational experience.</p>
+    <div class="stepdots"><div class="dot on" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div></div>
+    <div id="obBody"></div>
+    <div class="actions" style="justify-content:flex-end"><button class="btn secondary" id="obBack" onclick="obBack()">Back</button><button class="btn green" id="obNext" onclick="obNext()">Continue</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<footer>Skin Coach prototype • Educational information only • No diagnosis or medical emergency service</footer>
+</div>
+
+<script>
+const pages=document.querySelectorAll('.section');
+
+const consultQuestions=[
+ {key:'age',title:'Which age group are you in?',sub:'This helps keep the guidance appropriately conservative.',opts:['Under 13','13–17','18–24','25+','Prefer not to say']},
+ {key:'concern',title:'What is your main skin goal?',sub:'Pick the one that matters most right now.',opts:['Breakouts','Dryness','Redness / irritation','Uneven-looking tone','Keeping skin comfortable','Something else']},
+ {key:'feel',title:'How does your skin usually feel?',sub:'Think about a normal day, not immediately after a product.',opts:['Balanced','Dry / tight','Oily / shiny','Combination','Easily irritated','Not sure']},
+ {key:'symptoms',title:'Are you having symptoms that concern you?',sub:'This is a safety check, not a diagnosis.',opts:['No','Mild / occasional','Persistent or bothersome','Severe / rapidly worsening']},
+ {key:'routine',title:'How complicated is your current routine?',sub:'Knowing what you already use helps prevent unnecessary stacking.',opts:['Nothing yet','1–2 products','3–5 products','6+ products','Not sure']},
+ {key:'experience',title:'How much skincare knowledge do you have?',sub:'The coach can explain things from zero or go deeper.',opts:['Complete beginner','I know the basics','Comfortable with ingredients','Advanced hobbyist']},
+ {key:'priority',title:'What matters most to you?',sub:'Choose your preferred coaching style.',opts:['Simplest routine','Science / evidence','Budget-friendly','Learning everything','A mix of these']},
+ {key:'photos',title:'Do you want to use photos later?',sub:'Photos can help describe visible features, but they cannot prove a diagnosis.',opts:['Yes, if available','Maybe later','No']}
+];
+let consultIndex=0,consultAnswers={};
+function renderConsult(){
+ const q=consultQuestions[consultIndex], area=document.getElementById('questionArea');
+ document.getElementById('qCount').textContent=`${consultIndex+1} / ${consultQuestions.length}`;
+ document.getElementById('qProgress').style.width=((consultIndex+1)/consultQuestions.length*100)+'%';
+ area.innerHTML=`<div class="question-card"><span class="pill">Question ${consultIndex+1}</span><h2>${q.title}</h2><p class="small">${q.sub}</p><div class="answer-grid">${q.opts.map(o=>`<button class="answer ${consultAnswers[q.key]===o?'sel':''}" onclick="answerConsult(${JSON.stringify(o)})">${o}</button>`).join('')}</div><div class="actions"><button class="btn secondary" onclick="consultBack()" ${consultIndex===0?'disabled':''}>Back</button></div></div>`;
+}
+function answerConsult(v){
+ const q=consultQuestions[consultIndex]; consultAnswers[q.key]=v;
+ if(consultIndex<consultQuestions.length-1){consultIndex++;renderConsult()}else{finishConsult()}
+}
+function consultBack(){if(consultIndex>0){consultIndex--;renderConsult()}}
+function finishConsult(){
+ localStorage.setItem('skinConsult',JSON.stringify(consultAnswers));
+ const existing=getProfile()||{};
+ localStorage.setItem('skinCoachProfile',JSON.stringify({
+   ...existing,
+   feel:consultAnswers.feel||existing.feel||'Balanced',
+   pConcern:consultAnswers.concern||existing.pConcern||'Keeping skin comfortable',
+   experience:consultAnswers.experience||existing.experience||'Complete beginner',
+   ageGroup:consultAnswers.age||''
+ }));
+ loadProfile();updateDashboard();
+ document.getElementById('questionArea').innerHTML=`<div class="question-card"><span class="pill">✓ Complete</span><h2>Your coaching profile is ready.</h2><p class="small">We've organized your answers into a starting point. This is educational guidance, not a diagnosis.</p><div class="consult-summary">${Object.entries(consultAnswers).map(([k,v])=>`<div class="summary-item"><small>${k.replace(/([A-Z])/g,' $1')}</small><b>${escapeHtml(v)}</b></div>`).join('')}</div><div class="actions"><button class="btn green" onclick="showPage('plan');generatePlan()">Generate My Plan</button><button class="btn secondary" onclick="startConsult()">Retake</button></div></div>`;
+}
+function startConsult(){consultIndex=0;consultAnswers={};renderConsult()}
+
+function previewPhoto(ev){
+ const file=ev.target.files[0]; if(!file)return;
+ const img=document.getElementById('photoPreview'), note=document.getElementById('photoNote');
+ const reader=new FileReader();
+ reader.onload=e=>{img.src=e.target.result;img.style.display='block';note.style.display='block';note.textContent='Photo loaded locally for this prototype. Look for broad features such as dryness, visible redness, flaking or bumps, but do not treat the image as proof of a diagnosis.'};
+ reader.readAsDataURL(file);
+}
+function renderInsights(){
+ const entries=JSON.parse(localStorage.getItem('skinCoachEntries')||'[]');
+ const done=JSON.parse(localStorage.getItem('skinCoachDone')||'[]');
+ const box=document.getElementById('insightStats'); if(!box)return;
+ const irrit=entries.filter(e=>/irritat/i.test(e.feel||'')).length;
+ const dry=entries.filter(e=>/dry/i.test(e.feel||'')).length;
+ box.innerHTML=`<div class="history-row"><span>Journal entries</span><b>${entries.length}</b></div>
+ <div class="history-row"><span>Routine days completed</span><b>${done.length}</b></div>
+ <div class="history-row"><span>Entries marked dry</span><b>${dry}</b></div>
+ <div class="history-row"><span>Entries marked irritated</span><b>${irrit}</b></div>
+ <p class="notice">These counts show patterns in what you recorded; they do not prove what caused a skin change.</p>`;
+}
+
+const INCI=[{"n": "Water / Aqua", "t": "solvent", "d": "Main solvent in many formulas.", "kind": "support"}, {"n": "Glycerin", "t": "humectant", "d": "Helps attract and retain water.", "kind": "support"}, {"n": "Propanediol", "t": "humectant/solvent", "d": "Humectant and solvent used for hydration and texture.", "kind": "support"}, {"n": "Butylene Glycol", "t": "humectant/solvent", "d": "Humectant and solvent.", "kind": "support"}, {"n": "Pentylene Glycol", "t": "humectant/solvent", "d": "Humectant, solvent and preservation support.", "kind": "support"}, {"n": "Propylene Glycol", "t": "humectant/solvent", "d": "Humectant and solvent; can irritate some people.", "kind": "support"}, {"n": "Hyaluronic Acid", "t": "humectant", "d": "Water-binding ingredient; molecular size and formula matter.", "kind": "active"}, {"n": "Sodium Hyaluronate", "t": "humectant", "d": "Hyaluronic-acid salt used for hydration.", "kind": "active"}, {"n": "Panthenol", "t": "humectant/conditioning", "d": "Pro-vitamin B5 used for hydration and conditioning.", "kind": "active"}, {"n": "Allantoin", "t": "soothing/conditioning", "d": "Used to improve skin comfort.", "kind": "support"}, {"n": "Betaine", "t": "humectant", "d": "Hydration-supporting osmolyte.", "kind": "support"}, {"n": "Sodium PCA", "t": "humectant", "d": "Skin-compatible humectant.", "kind": "support"}, {"n": "Niacinamide", "t": "vitamin B3", "d": "Versatile ingredient for barrier support and several appearance concerns.", "kind": "active"}, {"n": "Nicotinamide", "t": "vitamin B3", "d": "Another name for niacinamide.", "kind": "active"}, {"n": "Ascorbic Acid", "t": "vitamin C", "d": "Pure vitamin C; pH, stability, packaging and concentration matter greatly.", "kind": "active"}, {"n": "3-O-Ethyl Ascorbic Acid", "t": "vitamin C derivative", "d": "Stabilized vitamin C derivative; finished-product evidence differs from pure ascorbic acid.", "kind": "active"}, {"n": "Ascorbyl Glucoside", "t": "vitamin C derivative", "d": "Vitamin C derivative used in brightening/antioxidant formulas.", "kind": "active"}, {"n": "Magnesium Ascorbyl Phosphate", "t": "vitamin C derivative", "d": "Water-soluble vitamin C derivative.", "kind": "active"}, {"n": "Tetrahexyldecyl Ascorbate", "t": "vitamin C derivative", "d": "Oil-soluble vitamin C derivative.", "kind": "active"}, {"n": "Ferulic Acid", "t": "antioxidant", "d": "Antioxidant often paired with vitamin C/E; stability matters.", "kind": "active"}, {"n": "Tocopherol", "t": "vitamin E", "d": "Antioxidant and conditioning ingredient.", "kind": "support"}, {"n": "Tocopheryl Acetate", "t": "vitamin E derivative", "d": "Stabilized vitamin E derivative.", "kind": "support"}, {"n": "Salicylic Acid", "t": "BHA", "d": "Exfoliating ingredient commonly used for clogged pores and acne.", "kind": "active"}, {"n": "Glycolic Acid", "t": "AHA", "d": "AHA exfoliant; pH, strength and frequency matter.", "kind": "active"}, {"n": "Lactic Acid", "t": "AHA", "d": "AHA used for exfoliation and hydration.", "kind": "active"}, {"n": "Mandelic Acid", "t": "AHA", "d": "AHA used in exfoliating products.", "kind": "active"}, {"n": "Azelaic Acid", "t": "dicarboxylic acid", "d": "Used for acne, redness and uneven-tone concerns.", "kind": "active"}, {"n": "Retinol", "t": "retinoid", "d": "Vitamin A derivative; stability and tolerability matter.", "kind": "active"}, {"n": "Retinal", "t": "retinoid", "d": "Vitamin A derivative that can irritate.", "kind": "active"}, {"n": "Adapalene", "t": "retinoid", "d": "Acne retinoid; follow product/professional guidance.", "kind": "active"}, {"n": "Benzoyl Peroxide", "t": "acne active", "d": "Established acne treatment; may dry/irritate and bleach fabrics.", "kind": "active"}, {"n": "Sulfur", "t": "acne active", "d": "Used in some acne products; can be drying.", "kind": "active"}, {"n": "Tranexamic Acid", "t": "tone-focused active", "d": "Used in some uneven-tone formulas; finished-product evidence varies.", "kind": "active"}, {"n": "Alpha-Arbutin", "t": "tone-focused active", "d": "Used in cosmetic formulas for uneven tone.", "kind": "active"}, {"n": "N-Acetyl Glucosamine", "t": "supportive active", "d": "Used in some barrier/tone-focused formulas.", "kind": "active"}, {"n": "Ceramide NP", "t": "barrier lipid", "d": "Ceramide used in barrier-supportive formulas.", "kind": "support"}, {"n": "Ceramide AP", "t": "barrier lipid", "d": "Ceramide used in barrier-supportive formulas.", "kind": "support"}, {"n": "Ceramide EOP", "t": "barrier lipid", "d": "Ceramide used in barrier-supportive formulas.", "kind": "support"}, {"n": "Cholesterol", "t": "barrier lipid", "d": "Skin-related lipid often paired with ceramides.", "kind": "support"}, {"n": "Phytosphingosine", "t": "barrier lipid", "d": "Skin-related lipid used in barrier formulas.", "kind": "support"}, {"n": "Squalane", "t": "emollient", "d": "Softening emollient that reduces rough feel.", "kind": "support"}, {"n": "Petrolatum", "t": "occlusive", "d": "Highly effective occlusive that reduces water loss.", "kind": "support"}, {"n": "Mineral Oil", "t": "emollient/occlusive", "d": "Emollient/occlusive used to reduce water loss.", "kind": "support"}, {"n": "Dimethicone", "t": "silicone/occlusive", "d": "Reduces water loss and improves slip.", "kind": "support"}, {"n": "Cyclopentasiloxane", "t": "silicone", "d": "Volatile silicone used for spreadability.", "kind": "support"}, {"n": "Cetearyl Alcohol", "t": "fatty alcohol", "d": "Emollient/thickener; not the same as drying alcohol.", "kind": "support"}, {"n": "Cetyl Alcohol", "t": "fatty alcohol", "d": "Emollient and thickener.", "kind": "support"}, {"n": "Stearyl Alcohol", "t": "fatty alcohol", "d": "Emollient and thickener.", "kind": "support"}, {"n": "Shea Butter", "t": "emollient", "d": "Rich plant-derived emollient.", "kind": "support"}, {"n": "Caprylic/Capric Triglyceride", "t": "emollient", "d": "Common lightweight emollient.", "kind": "support"}, {"n": "Urea", "t": "humectant/keratolytic", "d": "Hydrating at lower levels; stronger keratolytic effects at higher concentrations.", "kind": "active"}, {"n": "Colloidal Oatmeal", "t": "soothing/barrier", "d": "Oat ingredient used for soothing and barrier support.", "kind": "active"}, {"n": "Beta-Glucan", "t": "soothing/humectant", "d": "Used in soothing and hydration formulas.", "kind": "support"}, {"n": "Madecassoside", "t": "Centella component", "d": "Used in soothing/barrier-oriented formulas.", "kind": "active"}, {"n": "Centella Asiatica Extract", "t": "botanical", "d": "Soothing/barrier-oriented botanical; extract composition varies.", "kind": "support"}, {"n": "Licorice Root Extract", "t": "botanical", "d": "Botanical used in some tone/soothing formulas; extract standardization matters.", "kind": "support"}, {"n": "Green Tea Extract", "t": "antioxidant botanical", "d": "Polyphenol-containing botanical; composition varies.", "kind": "support"}, {"n": "Caffeine", "t": "active/antioxidant", "d": "Used in some eye-area and appearance-focused products.", "kind": "active"}, {"n": "Coenzyme Q10", "t": "antioxidant", "d": "Antioxidant used in cosmetic formulas.", "kind": "active"}, {"n": "Resveratrol", "t": "antioxidant", "d": "Polyphenol antioxidant; stability matters.", "kind": "active"}, {"n": "Peptides", "t": "peptide family", "d": "A broad category; individual peptides and evidence differ greatly.", "kind": "active"}, {"n": "Copper Tripeptide-1", "t": "peptide", "d": "Specific cosmetic peptide; finished-product evidence varies.", "kind": "active"}, {"n": "Palmitoyl Tripeptide-1", "t": "peptide", "d": "Cosmetic peptide; finished-product evidence varies.", "kind": "active"}, {"n": "Palmitoyl Tetrapeptide-7", "t": "peptide", "d": "Cosmetic peptide; finished-product evidence varies.", "kind": "active"}, {"n": "Bakuchiol", "t": "botanical-derived active", "d": "Retinol-alternative category; evidence is not equivalent to prescription retinoids.", "kind": "active"}, {"n": "Zinc Oxide", "t": "UV filter", "d": "Mineral UV filter; finished SPF must be tested on the product.", "kind": "active"}, {"n": "Titanium Dioxide", "t": "UV filter", "d": "Mineral UV filter; finished SPF must be tested on the product.", "kind": "active"}, {"n": "Avobenzone", "t": "UV filter", "d": "Organic UVA filter; formula stabilization matters.", "kind": "active"}, {"n": "Octocrylene", "t": "UV filter", "d": "Organic UV filter used in some sunscreen systems.", "kind": "active"}, {"n": "Octisalate", "t": "UV filter", "d": "Organic UV filter used in some sunscreen systems.", "kind": "active"}, {"n": "Ethylhexyl Triazone", "t": "UV filter", "d": "Efficient UVB filter where permitted; finished SPF matters.", "kind": "active"}, {"n": "Phenoxyethanol", "t": "preservative", "d": "Common preservative that controls microbial growth.", "kind": "preservative"}, {"n": "Ethylhexylglycerin", "t": "preservative booster", "d": "Preservation support and conditioning.", "kind": "preservative"}, {"n": "Caprylyl Glycol", "t": "preservative booster", "d": "Preservation support and conditioning.", "kind": "preservative"}, {"n": "Sodium Benzoate", "t": "preservative", "d": "Common preservative; performance is pH-dependent.", "kind": "preservative"}, {"n": "Potassium Sorbate", "t": "preservative", "d": "Common preservative; pH matters.", "kind": "preservative"}, {"n": "Benzyl Alcohol", "t": "preservative/fragrance", "d": "Can preserve formulas and occur in fragrance materials.", "kind": "preservative"}, {"n": "Disodium EDTA", "t": "chelating agent", "d": "Helps formula stability by binding trace metals.", "kind": "support"}, {"n": "Tetrasodium EDTA", "t": "chelating agent", "d": "Chelating agent for formula stability.", "kind": "support"}, {"n": "Citric Acid", "t": "pH adjuster", "d": "Often used to adjust pH.", "kind": "support"}, {"n": "Sodium Hydroxide", "t": "pH adjuster", "d": "Used to adjust final formula pH; presence does not mean the product is strongly alkaline.", "kind": "support"}, {"n": "Carbomer", "t": "thickener", "d": "Polymer used to thicken gels.", "kind": "support"}, {"n": "Xanthan Gum", "t": "thickener", "d": "Thickener/stabilizer.", "kind": "support"}, {"n": "Glyceryl Stearate", "t": "emulsifier/emollient", "d": "Helps stabilize emulsions and improve feel.", "kind": "support"}, {"n": "PEG-100 Stearate", "t": "emulsifier", "d": "Common oil/water emulsifier.", "kind": "support"}, {"n": "Ceteareth-20", "t": "emulsifier", "d": "Helps stabilize emulsions.", "kind": "support"}, {"n": "Cocamidopropyl Betaine", "t": "surfactant", "d": "Cleansing surfactant; can irritate or sensitize some users.", "kind": "support"}, {"n": "Sodium Cocoyl Isethionate", "t": "surfactant", "d": "Mild cleansing surfactant.", "kind": "support"}, {"n": "Sodium Laureth Sulfate", "t": "surfactant", "d": "Cleansing surfactant; irritation depends on formula and use.", "kind": "support"}, {"n": "Sodium Lauryl Sulfate", "t": "surfactant", "d": "Strong cleanser that can be irritating for some skin.", "kind": "caution"}, {"n": "Parfum / Fragrance", "t": "fragrance", "d": "Broad fragrance label; may matter for fragrance-sensitive users.", "kind": "caution"}, {"n": "Limonene", "t": "fragrance component", "d": "Fragrance component with sensitization potential, especially after oxidation.", "kind": "caution"}, {"n": "Linalool", "t": "fragrance component", "d": "Fragrance component with sensitization potential.", "kind": "caution"}, {"n": "Citral", "t": "fragrance component", "d": "Fragrance allergen/component.", "kind": "caution"}, {"n": "Geraniol", "t": "fragrance component", "d": "Fragrance component with sensitization potential.", "kind": "caution"}, {"n": "Eugenol", "t": "fragrance component", "d": "Fragrance component with sensitization potential.", "kind": "caution"}, {"n": "Alcohol Denat.", "t": "volatile solvent", "d": "Can feel drying/stinging for some users depending on formula.", "kind": "caution"}, {"n": "Ethanol", "t": "volatile solvent", "d": "Alcohol solvent; tolerance varies.", "kind": "caution"}, {"n": "Isopropyl Alcohol", "t": "solvent", "d": "Fast-evaporating solvent that can feel drying/irritating.", "kind": "caution"}, {"n": "Tea Tree Leaf Oil", "t": "essential oil", "d": "Can irritate or sensitize some users.", "kind": "caution"}, {"n": "Lavender Oil", "t": "essential oil", "d": "Fragrant essential oil with sensitization potential.", "kind": "caution"}, {"n": "Peppermint Oil", "t": "essential oil", "d": "Can sting or irritate sensitive skin.", "kind": "caution"}, {"n": "Eucalyptus Oil", "t": "essential oil", "d": "Can irritate some skin.", "kind": "caution"}];
+const KB=[
+ {id:'barrier',type:'routine',title:'Skin barrier',tags:'barrier dryness irritation',e:'strong',summary:'The outer skin layer helps limit water loss and protect against the environment.',body:'Think of the barrier as a protective outer system rather than a single wall. Cleansing, weather, friction, and irritating products can affect how comfortable skin feels. A simple moisturizer can support comfort and reduce water loss.',do:'Keep cleansing gentle; moisturize when skin feels dry or tight; avoid adding several irritating actives at once.',avoid:'Do not assume burning means a product is “working.” Persistent or significant irritation is a reason to stop and reassess.'},
+ {id:'acne',type:'concern',title:'Breakouts',tags:'acne pimples clogged pores',e:'strong',summary:'Breakouts can involve clogged pores, oil, inflammation, and other factors.',body:'There is no single cause of every breakout. A routine should usually be simple enough that you can tell what helps. Evidence-supported acne treatments exist, but persistent or severe acne may need professional care.',do:'Use a gentle routine and consider one appropriate acne-focused treatment at a time.',avoid:'Avoid aggressive scrubbing and stacking multiple strong actives just because a breakout is frustrating.'},
+ {id:'pigment',type:'concern',title:'Uneven-looking tone',tags:'pigmentation dark spots discoloration',e:'moderate',summary:'Dark marks can remain after inflammation and can be affected by UV exposure.',body:'Post-inflammatory hyperpigmentation is one common reason a darker mark remains after a spot or irritation. Reducing ongoing inflammation and using sun protection can be important foundations.',do:'Protect skin from UV exposure and avoid repeatedly irritating the area.',avoid:'Do not promise rapid fading or use harsh methods to try to remove a mark quickly.'},
+ {id:'dryness',type:'concern',title:'Dry or tight skin',tags:'dryness dehydration tight flaky',e:'strong',summary:'Dry-feeling skin often benefits from reducing irritation and supporting the barrier.',body:'“Dry” can refer to low oil, while dehydration refers to reduced water content. In everyday use the sensations can overlap. Gentle cleansing and a suitable moisturizer are common foundations.',do:'Prioritize comfort and moisturizer; consider reducing harsh cleansers or exfoliants if they sting or worsen tightness.',avoid:'Do not keep adding exfoliants to flaky skin in an attempt to remove the flakes.'},
+ {id:'sunscreen',type:'routine',title:'Sunscreen',tags:'spf uv sun protection',e:'strong',summary:'Broad-spectrum sunscreen helps reduce exposure to ultraviolet radiation.',body:'UV exposure contributes to sunburn and longer-term skin changes. Sunscreen is one part of sun protection, alongside shade and clothing when appropriate. Follow the product label for application and reapplication.',do:'Use a broad-spectrum product as directed, especially during meaningful sun exposure.',avoid:'Do not treat SPF as permission to stay in intense sun indefinitely.'},
+ {id:'salicylic',type:'ingredient',title:'Salicylic acid',tags:'bha acne pores exfoliant',e:'strong',summary:'An exfoliating ingredient commonly used for clogged pores and some acne.',body:'Salicylic acid can help loosen dead skin cells and is often used in acne-focused products. It may be drying or irritating for some people.',do:'Introduce thoughtfully and follow the product directions.',avoid:'Do not combine lots of exfoliating products simply to speed up results.'},
+ {id:'niacinamide',type:'ingredient',title:'Niacinamide',tags:'vitamin b3 redness oil barrier',e:'moderate',summary:'A vitamin B3 ingredient used in many barrier and appearance-focused products.',body:'Niacinamide is commonly used to support the skin barrier and may help with the appearance of redness or oiliness for some users. Formulation and concentration matter.',do:'Treat it as one component of a routine, not a miracle ingredient.',avoid:'Higher percentages are not automatically better.'},
+ {id:'azelaic',type:'ingredient',title:'Azelaic acid',tags:'acne pigment redness',e:'moderate',summary:'An ingredient used for acne and some pigmentation-related concerns.',body:'Azelaic acid is used in several skin-care and medical contexts. It can be useful for certain concerns, but individual tolerance varies.',do:'Introduce gradually according to product directions.',avoid:'Stop and reassess if significant irritation occurs.'},
+ {id:'retinoid',type:'ingredient',title:'Retinoids',tags:'retinol vitamin a acne',e:'strong',summary:'A vitamin-A family of ingredients with several established skincare uses.',body:'Retinoids can be useful for several concerns but may cause irritation, especially when starting. Different retinoids have different strengths and uses.',do:'Use appropriate guidance, introduce gradually, and follow the specific product directions.',avoid:'Do not casually combine multiple strong actives or use prescription treatment outside its instructions.'},
+ {id:'redflags',type:'safety',title:'When skincare advice is not enough',tags:'warning safety doctor dermatologist',e:'strong',summary:'Some symptoms need assessment rather than more products.',body:'Seek appropriate professional medical evaluation for severe or persistent pain, rapidly changing or unusual lesions, significant swelling, signs of infection, serious allergic-type reactions, eye involvement, or other symptoms that are concerning or worsening.',do:'Write down when it started, what changed, and what products or treatments you tried.',avoid:'Do not rely on an AI photo or chat response as a diagnosis.'}
+];
+let kbMode='all';
+function kbFilter(m){kbMode=m;renderKB()}
+function renderKB(){
+ const q=(document.getElementById('kbSearch').value||'').toLowerCase();
+ const list=KB.filter(x=>(kbMode==='all'||x.type===kbMode)&&((x.title+' '+x.tags+' '+x.summary).toLowerCase().includes(q)));
+ const inciMatches=INCI.filter(x=>(kbMode==='all'||kbMode==='ingredient')&&((x.n+' '+x.t+' '+x.d).toLowerCase().includes(q))).slice(0,60);
+ document.getElementById('kbGrid').innerHTML=list.map(x=>`<div class="kbcard" onclick="openKB('${x.id}')"><span class="evidence ${x.e}">${x.e.toUpperCase()} EVIDENCE</span><h3>${x.title}</h3><p>${x.summary}</p></div>`).join('')+inciMatches.map(x=>`<div class="kbcard" onclick="openINCI('${encodeURIComponent(x.n)}')"><span class="evidence">INCI</span><h3>${escapeHtml(x.n)}</h3><p>${escapeHtml(x.t)} — ${escapeHtml(x.d)}</p></div>`).join('')||'<div class="empty" style="grid-column:1/-1">No matching topics yet.</div>';
+ document.getElementById('kbGrid').innerHTML=list.map(x=>`<div class="kbcard" onclick="openKB('${x.id}')"><span class="evidence ${x.e}">${x.e.toUpperCase()} EVIDENCE</span><h3>${x.title}</h3><p>${x.summary}</p></div>`).join('')||'<div class="empty" style="grid-column:1/-1">No matching topics yet.</div>';
+}
+
+function openINCI(encoded){
+ const name=decodeURIComponent(encoded), x=INCI.find(a=>a.n===name); if(!x)return;
+ document.getElementById('kbDetail').innerHTML=`<div class="detail"><span class="pill">INCI • ${escapeHtml(x.t)}</span><h3>${escapeHtml(x.n)}</h3><p>${escapeHtml(x.d)}</p><div class="mutedbox"><b>Important:</b> Being present in a formula does not tell us its exact concentration or guarantee a meaningful effect. Ingredient order, formulation, stability and finished-product evidence all matter.</div></div>`;
+ document.getElementById('kbDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function openKB(id){
+ const x=KB.find(a=>a.id===id); if(!x)return;
+ document.getElementById('kbDetail').innerHTML=`<div class="detail"><span class="pill">${x.type}</span><h3>${x.title}</h3><p>${x.body}</p><div class="rule"><b>What to do</b><br>${x.do}</div><div class="rule"><b>Watch out for</b><br>${x.avoid}</div><p class="notice"><b>Evidence label:</b> ${x.e}. Evidence strength is a simplified educational label; it is not a guarantee that an intervention will work for an individual.</p></div>`;
+ document.getElementById('kbDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function analyzeProductV8(){
+ const raw=document.getElementById('productText').value.trim(), box=document.getElementById('productResult');
+ if(!raw){box.innerHTML='<div class="card"><p>Paste the full ingredient list first.</p></div>';return;}
+ const text=raw.toLowerCase().replace(/[®™]/g,'');
+ const found=INCI.filter(x=>text.includes(x.n.toLowerCase()));
+ const active=found.filter(x=>x.kind==='active'), support=found.filter(x=>x.kind==='support'), caution=found.filter(x=>x.kind==='caution');
+ const hasC=found.some(x=>/Ascorbic|Ascorbyl|Ethyl Ascorbic|Tetrahexyldecyl/.test(x.n));
+ const hasRet=found.some(x=>/Retinol|Retinal|Adapalene/.test(x.n));
+ const hasAcne=found.some(x=>/Salicylic|Benzoyl|Azelaic/.test(x.n));
+ const fragrance=found.filter(x=>x.kind==='caution' && /Fragrance|Limonene|Linalool|Citral|Geraniol|Eugenol|Oil|Alcohol/.test(x.n));
+ let score=55+Math.min(active.length*5,25)+Math.min(support.length*2,10)-Math.min(caution.length*3,15);
+ score=Math.max(25,Math.min(90,score));
+ let caveat='The INCI can show what is present, but it cannot prove the finished product is effective.';
+ if(hasC)caveat='Vitamin C is present, but its form, concentration, pH, stability, packaging and finished-product testing matter. A “vitamin C” claim alone is not enough.';
+ if(hasRet)caveat='A retinoid is present, but the exact form, concentration, stability, packaging and tolerability matter.';
+ box.innerHTML=`<div class="card"><div class="product-score"><div class="score-ring"><div><b>${score}</b><br><span class="small">formula signal</span></div></div><div><span class="pill">🧪 Transparent heuristic</span><h3>Not just the hero ingredient</h3><p>${caveat}</p></div></div>
+ <div class="factor"><b>Recognized ingredients: ${found.length}</b><div class="inci-list">${found.map(x=>`<div class="inci-item"><b>${escapeHtml(x.n)}</b><span>${escapeHtml(x.t)} — ${escapeHtml(x.d)}</span></div>`).join('')||'<p>No recognizable entries found. Paste the exact INCI wording.</p>'}</div></div>
+ ${fragrance.length?'<div class="mutedbox"><b>⚠️ Tolerance note:</b> fragrance/essential-oil or potentially drying ingredients were detected. This is not a safety verdict; individual tolerance and formula concentration matter.</div>':''}
+ <div class="mutedbox"><b>What this cannot know:</b> exact concentrations for most ingredients, pH, stability over time, packaging quality, delivery system, manufacturing quality, patch-testing results, or independent clinical testing of the finished product.</div>
+ <div class="actions"><button class="btn secondary" onclick="showPage('knowledge')">Browse ingredient library</button><button class="btn secondary" onclick="showPage('coach')">Ask the Coach</button></div></div>`;
+}
+
+const ACNE={};
+function chooseAcne(k,v,el){ACNE[k]=v;el.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');}
+function toggleAcne(k,el){ACNE[k]=!ACNE[k];el.classList.toggle('selected',ACNE[k]);}
+function generateAcnePlan(){
+ const r=document.getElementById('acneResult');
+ const lesion=ACNE.lesion||'', type=ACNE.type||'unknown', flags=ACNE.redflag||'none';
+ if(flags!=='none'){
+  r.innerHTML=`<div class="card"><span class="confidence">Professional assessment priority</span><h3>Let's not guess from a screen</h3><p>${flags==='painful/deep'?'Deep or painful acne can sometimes need treatment beyond basic skincare.':'A rapidly changing, unusual, or significant reaction deserves appropriate medical assessment.'}</p><div class="decision"><b>Best next step:</b> involve a parent/guardian or trusted adult and seek advice from an appropriate healthcare professional, especially if symptoms are worsening.</div></div>`;return;
+ }
+ let likely='clogged-pore pattern', confidence='moderate';
+ if(lesion==='tiny flesh-colored bumps') confidence='moderate-high';
+ if(lesion==='itchy uniform bumps'){likely='not safe to assume these are closed comedones';confidence='low';}
+ if(lesion==='painful deep bumps'){likely='inflammatory/deeper acne pattern rather than simple closed comedones';confidence='moderate';}
+ let skinAdvice= type==='dry'?'Keep the routine gentle and prioritize barrier comfort; irritation can make troubleshooting harder.':
+ type==='oily'?'Avoid trying to “strip” oil away. A simple cleanser and non-irritating moisturizer can still be useful.':
+ type==='combination'?'Treat the face as areas with different needs rather than forcing one harsh routine everywhere.':
+ type==='normal'?'Keep the routine simple so you can tell which change is helping.':
+ 'Use comfort and irritation as your guide while you learn your skin pattern.';
+ r.innerHTML=`<div class="card closed-card"><span class="confidence">${confidence} pattern confidence</span><h3>🧠 Your current pathway: ${likely}</h3>
+ <p>${skinAdvice}</p>
+ <div class="timeline">
+ <div class="decision"><b>What a closed comedone is:</b> a pore whose opening is blocked by a mixture of sebum and shed skin cells. The trapped material can form a small, usually flesh-colored bump.</div>
+ <div class="decision"><b>Why pores clog:</b> oil production, how skin cells shed, inflammation, hormones and individual biology can all contribute. Products can sometimes influence the process, but “dirty skin” is not the explanation.</div>
+ <div class="decision"><b>Where bacteria fit:</b> skin normally has microorganisms. In acne, <i>Cutibacterium acnes</i> is associated with the acne process, but acne is not simply “bacteria on dirty skin.” The pore blockage, oil, inflammation and immune response all matter.</div>
+ <div class="decision"><b>What I would not do:</b> aggressively squeeze, scrub, or stack many acids/retinoids because the bumps are frustrating. Irritation can make the situation harder to interpret.</div>
+ <div class="decision"><b>How to test a routine:</b> make one meaningful change at a time, follow the product directions, and give the routine enough time to judge before constantly changing it.</div>
+ <div class="decision"><b>Why a doctor can know more:</b> a clinician can directly examine the skin, distribution, lesion type and other signs that an app cannot reliably see. They can also ask medical-history questions and decide whether prescription treatment or another diagnosis needs consideration.</div>
+ </div>
+ <div class="mutedbox"><b>Specialized closed-comedone rule:</b> this coach will favor simple, evidence-informed troubleshooting over “pore detox,” harsh extraction, or miracle claims. It can educate and organize next steps, but it cannot see under your skin or diagnose you.</div>
+ </div>`;
+}
+
+let v15Stream=null;
+async function v15Start(){
+ try{
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
+  v15Stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+  document.getElementById('v15Video').srcObject=v15Stream;
+  document.getElementById('v15Status').textContent='Camera active — use comfortable, even lighting.';
+ }catch(e){
+  document.getElementById('v15Status').textContent='Camera unavailable or permission denied.';
+ }
+}
+function v15Stop(){
+ if(v15Stream){v15Stream.getTracks().forEach(t=>t.stop());v15Stream=null;}
+ const v=document.getElementById('v15Video'); if(v)v.srcObject=null;
+ document.getElementById('v15Status').textContent='Camera is off.';
+}
+function v15Capture(){
+ const v=document.getElementById('v15Video');
+ if(!v || !v.videoWidth){document.getElementById('v15Status').textContent='Start the camera first.';return;}
+ const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+ c.getContext('2d').drawImage(v,0,0);
+ v15RenderMap('Camera frame captured locally. The displayed observations are prototype placeholders, not a clinical computer-vision result.');
+}
+function v15UploadImage(e){
+ const f=e.target.files && e.target.files[0];
+ if(!f || !f.type.startsWith('image/')) return;
+ v15RenderMap('Photo selected. A production vision model could analyze visible features after explicit consent.');
+}
+function v15RenderMap(message){
+ const regions=[
+  ['Forehead','Visible shine / surface texture','Moderate',55],
+  ['Left cheek','Visible redness / texture','Low',30],
+  ['Right cheek','Visible redness / texture','Low',30],
+  ['Nose','Visible shine / pore appearance','Moderate',55],
+  ['Chin / jaw','Visible bumps / redness','Low',30],
+  ['Overall','Visible surface appearance','Moderate',55]
+ ];
+ document.getElementById('v15Summary').innerHTML=`<p><b>Observation ready.</b> ${message}</p><span class="uncertainty">No diagnosis</span>`;
+ document.getElementById('v15Regions').innerHTML=regions.map(r=>`
+ <div class="region-card-v15"><b>${r[0]}</b><p class="small">${r[1]}</p>
+ <span class="uncertainty">${r[2]} confidence</span>
+ <div class="meter-v15"><span style="width:${r[3]}%"></span></div></div>`).join('');
+}
+function showPage(id){
+  if(id==='plan') setTimeout(generatePlan,0);
+  if(id==='consult') setTimeout(renderConsult,0);
+  if(id==='insights') setTimeout(renderInsights,0);
+  if(id==='knowledge') setTimeout(renderKB,0);
+  pages.forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+const ingredients=[
+ {n:'Salicylic acid',t:'Exfoliating acid',d:'Helps loosen dead skin cells and can be useful for clogged pores and some breakouts. It can also be drying or irritating for some people.'},
+ {n:'Benzoyl peroxide',t:'Acne treatment',d:'Helps reduce acne-causing bacteria and inflammation. It can irritate skin and may bleach fabrics.'},
+ {n:'Azelaic acid',t:'Multi-purpose active',d:'Can help with acne and the appearance of post-inflammatory discoloration. Start gently if your skin is sensitive.'},
+ {n:'Niacinamide',t:'Vitamin B3',d:'A versatile ingredient that may support the skin barrier and help with oiliness or the appearance of redness.'},
+ {n:'Ceramides',t:'Barrier-supporting lipids',d:'Lipids naturally found in the skin. In moisturizers, they can help support the skin barrier.'},
+ {n:'Glycerin',t:'Humectant',d:'Attracts and helps retain water in the outer layers of skin. Common in moisturizers and cleansers.'},
+ {n:'Hyaluronic acid',t:'Humectant',d:'A water-binding molecule used in many hydrating products. It is mainly about hydration, not exfoliation.'},
+ {n:'Retinoids',t:'Vitamin A family',d:'A group of ingredients used for several skin concerns. They can be irritating, so appropriate guidance and gradual introduction matter.'},
+ {n:'Vitamin C',t:'Antioxidant',d:'An antioxidant used in some skincare products to support protection from environmental stressors and improve the appearance of uneven tone.'}
+];
+
+let obStep=1, obData={feel:'Balanced',concern:'Keeping skin comfortable',experience:'Beginner'};
+function openOnboarding(){document.getElementById('onboard').classList.add('show');renderOnboard();}
+function closeOnboarding(){document.getElementById('onboard').classList.remove('show');}
+function renderOnboard(){
+ const body=document.getElementById('obBody'), title=document.getElementById('obTitle'), text=document.getElementById('obText');
+ document.getElementById('d1').classList.toggle('on',obStep===1);document.getElementById('d2').classList.toggle('on',obStep===2);document.getElementById('d3').classList.toggle('on',obStep===3);
+ if(obStep===1){title.textContent="What does your skin feel like?";text.textContent="There is no 'good' or 'bad' answer.";body.innerHTML=choiceHTML(['Balanced','Dry','Oily','Combination','Sensitive / easily irritated'],'feel');}
+ if(obStep===2){title.textContent="What do you want help with?";text.textContent="Pick the one thing you care about most right now.";body.innerHTML=choiceHTML(['Keeping skin comfortable','Breakouts','Dryness','Redness / irritation','Uneven-looking tone'],'concern');}
+ if(obStep===3){title.textContent="How much do you know about skincare?";text.textContent="We'll adjust the amount of explanation.";body.innerHTML=choiceHTML(['Complete beginner','I know the basics','I know quite a bit'],'experience');}
+}
+function choiceHTML(arr,key){return '<div class="choice-grid">'+arr.map(x=>`<button class="choice ${obData[key]===x?'selected':''}" onclick="obPick('${key}',${JSON.stringify(x)})">${x}</button>`).join('')+'</div>'}
+function obPick(key,val){obData[key]=val;renderOnboard()}
+function obBack(){if(obStep>1){obStep--;renderOnboard()}}
+function obNext(){
+ if(obStep<3){obStep++;renderOnboard();return}
+ localStorage.setItem('skinCoachProfile',JSON.stringify({feel:obData.feel,pConcern:obData.concern,experience:obData.experience,products:''}));
+ loadProfile();closeOnboarding();showToast('Your skin profile is ready 🌿');updateDashboard();
+}
+function showToast(t){const x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function completeToday(){
+ const d=JSON.parse(localStorage.getItem('skinCoachDone')||'[]'), k=todayKey();
+ if(!d.includes(k)){d.push(k);localStorage.setItem('skinCoachDone',JSON.stringify(d));showToast('Routine marked complete ✓');}
+ updateDashboard();
+}
+function updateDashboard(){
+ const d=JSON.parse(localStorage.getItem('skinCoachDone')||'[]'), e=JSON.parse(localStorage.getItem('skinCoachEntries')||'[]'), p=getProfile();
+ document.getElementById('journalCount').textContent=e.length;
+ document.getElementById('profileStatus').textContent=p?'Ready':'Not set';
+ let streak=0, cur=new Date();
+ while(d.includes(cur.toISOString().slice(0,10))){streak++;cur.setDate(cur.getDate()-1)}
+ document.getElementById('streak').textContent=streak;
+ const track=document.getElementById('weekTrack'); let out='';
+ for(let i=6;i>=0;i--){let x=new Date();x.setDate(x.getDate()-i);let k=x.toISOString().slice(0,10),done=d.includes(k);out+=`<div class="day ${done?'done':''}"><small>${x.toLocaleDateString(undefined,{weekday:'short'})}</small><b>${x.getDate()}</b><small>${done?'✓ done':'—'}</small></div>`}
+ track.innerHTML=out;
+}
+function renderIngredients(){
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ document.getElementById('ingredients').innerHTML=ingredients.filter(x=>(x.n+x.t+x.d).toLowerCase().includes(q)).map(x=>`<div class="card ingredient" onclick="alert(${JSON.stringify(x.n+'\\n\\n'+x.d)})"><span class="tag">${x.t}</span><h3>${x.n}</h3><p>${x.d}</p></div>`).join('');
+}
+renderIngredients();
+
+
+function buildRoutine(){
+ const goal=document.getElementById('goal').value, feel=document.getElementById('feel').value;
+ const profile=getProfile();
+ let treatment='No extra active yet';
+ if(goal==='Breakouts') treatment='Start with one acne-focused option only if appropriate; avoid stacking several strong actives.';
+ if(goal==='Dryness') treatment='Prioritize moisturizer and comfort. Avoid adding exfoliating actives while skin feels irritated.';
+ if(goal==='Redness / irritation') treatment='Pause new actives and focus on gentle cleansing, moisturizer, and avoiding obvious irritants.';
+ if(goal==='Uneven-looking tone') treatment='Prioritize sun protection first; consider one targeted ingredient later if appropriate.';
+ document.getElementById('routineResult').innerHTML=`
+ <div class="card routine-card"><h3>☀️ Morning</h3>
+ <div class="step"><div class="num">1</div><div><b>Gentle cleanse if needed</b><br><span style="color:var(--muted)">Some people do not need a cleanser every morning.</span></div></div>
+ <div class="step"><div class="num">2</div><div><b>Moisturizer if needed</b><br><span style="color:var(--muted)">Choose something comfortable for how your skin feels.</span></div></div>
+ <div class="step"><div class="num">3</div><div><b>Broad-spectrum sunscreen</b><br><span style="color:var(--muted)">A key daytime protection step.</span></div></div></div>
+ <div class="card routine-card"><h3>🌙 Evening</h3>
+ <div class="step"><div class="num">1</div><div><b>Gentle cleanse</b></div></div>
+ <div class="step"><div class="num">2</div><div><b>Targeted step</b><br><span style="color:var(--muted)">${treatment}</span></div></div>
+ <div class="step"><div class="num">3</div><div><b>Moisturizer</b><br><span style="color:var(--muted)">Keep the routine comfortable and simple.</span></div></div></div>`;
+ if(profile) showToast('Routine updated from your choices 🌿');
+}
+function generatePlan(){
+ const p=getProfile();
+ const target=document.getElementById('planContent');
+ if(!p){target.innerHTML='<div class="card"><h3>Start with your skin profile</h3><p>Complete the short onboarding first so the plan can be personalized.</p><div class="actions"><button class="btn green" onclick="openOnboarding()">Build my profile</button></div></div>';return;}
+ let concern=p.pConcern||'Keeping skin comfortable';
+ let focus='Keep the routine simple and comfortable.';
+ let treatment='No treatment step is required yet.';
+ if(concern==='Breakouts'){focus='Keep the basics consistent and consider one evidence-supported acne-focused treatment rather than several at once.';treatment='One targeted acne step may be considered if appropriate. Introduce changes gradually and stop if significant irritation develops.';}
+ if(concern==='Dryness'){focus='Support comfort and the skin barrier before adding active ingredients.';treatment='Prioritize moisturizer. Avoid piling on exfoliating products while skin feels dry or irritated.';}
+ if(concern==='Redness / irritation'){focus='Reduce potential irritation and give the skin a simple baseline.';treatment='Skip new strong actives for now. Focus on gentle cleansing, moisturizer, and avoiding products that clearly sting or irritate.';}
+ if(concern==='Uneven-looking tone'){focus='Sun protection and reducing irritation are foundational.';treatment='After the basic routine is stable, consider one targeted ingredient rather than several at once.';}
+ target.innerHTML=`
+ <div class="assessment">
+   <div class="card"><span class="pill">🌿 Your starting point</span><h3>${escapeHtml(concern)}</h3><p>Your skin currently feels: <b>${escapeHtml(p.feel||'Balanced')}</b>.</p><div class="reason">${focus}</div></div>
+   <div class="card"><h3>🎯 Your rule for now</h3><p><b>Change one major thing at a time.</b></p><p class="notice">That makes it easier to understand what helps and what causes irritation.</p></div>
+ </div>
+ <div class="card routine-card" style="margin-top:16px"><h3>☀️ Morning</h3>
+   <div class="step-toggle"><input type="checkbox" id="pm1"><label for="pm1"><b>Gentle cleanse if needed</b> — don't scrub aggressively.</label></div>
+   <div class="step-toggle"><input type="checkbox" id="pm2"><label for="pm2"><b>Moisturizer if needed</b> — prioritize comfort.</label></div>
+   <div class="step-toggle"><input type="checkbox" id="pm3"><label for="pm3"><b>Broad-spectrum sunscreen</b> — follow the product directions.</label></div>
+ </div>
+ <div class="card routine-card" style="margin-top:16px"><h3>🌙 Evening</h3>
+   <div class="step-toggle"><input type="checkbox" id="pe1"><label for="pe1"><b>Gentle cleanse</b>.</label></div>
+   <div class="step-toggle"><input type="checkbox" id="pe2"><label for="pe2"><b>Targeted step</b> — ${treatment}</label></div>
+   <div class="step-toggle"><input type="checkbox" id="pe3"><label for="pe3"><b>Moisturizer</b>.</label></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>🧭 How to use this plan</h3><p>Use the routine consistently enough to observe how your skin responds. Don't add multiple new actives just because progress feels slow.</p><div class="actions"><button class="btn green" onclick="completeToday()">✓ Mark today complete</button><button class="btn secondary" onclick="showPage('journal')">Record how it felt</button></div></div>`;
+}
+function getProfile(){
+  return JSON.parse(localStorage.getItem('skinCoachProfile')||'null');
+}
+function askCoach(){
+ const input=document.getElementById('chatInput'), q=input.value.trim(); if(!q)return;
+ const chat=document.getElementById('chat');
+ chat.insertAdjacentHTML('beforeend',`<div class="bubble user">${escapeHtml(q)}</div>`);
+ const l=q.toLowerCase();
+ const profile=getProfile();
+ let a='';
+ if(/emergency|swelling.*eye|trouble breathing|severe reaction|rapidly changing|very painful|infected|pus|fever/.test(l)){
+   a='<b>Safety first.</b> I can give general skincare education, but those symptoms can need medical assessment. Please tell a trusted adult and seek appropriate medical care, especially if symptoms are severe, rapidly worsening, or affecting the eyes or breathing.';
+ } else if(l.includes('salicylic')){
+   a='<b>Salicylic acid</b> is an exfoliating ingredient that can help loosen dead skin cells and is often used for clogged pores and some breakouts. It can also cause dryness or irritation. More is not automatically better.';
+ } else if(l.includes('benzoyl peroxide')){
+   a='<b>Benzoyl peroxide</b> is an acne treatment that helps reduce acne-related bacteria and inflammation. It can be drying and can bleach fabrics. Use it thoughtfully rather than stacking lots of strong actives.';
+ } else if(l.includes('niacinamide')){
+   a='<b>Niacinamide</b> is a form of vitamin B3 used in skincare. It may support the skin barrier and can be useful in routines aimed at oiliness or the appearance of redness. Higher strength is not automatically better.';
+ } else if(l.includes('retinol')||l.includes('retinoid')){
+   a='<b>Retinoids</b> are a vitamin-A family of ingredients with several uses. They can irritate skin, so the right product, age/context, gradual introduction, and professional guidance when appropriate matter.';
+ } else if(l.includes('sunscreen')||l.includes('spf')){
+   a='<b>Sunscreen</b> helps reduce UV exposure. Broad-spectrum sunscreen is an important daytime step, especially when trying to prevent sun-related worsening of discoloration. Follow the product label for application and reapplication.';
+ } else if(l.includes('moistur')){
+   a='A <b>moisturizer</b> helps reduce water loss from the outer layer of skin and supports comfort and the skin barrier. Oily skin can still benefit from an appropriate moisturizer.';
+ } else if(l.includes('routine')){
+   a='<b>Beginner routine:</b><br>☀️ Morning — gentle cleanse if needed → moisturizer if needed → broad-spectrum sunscreen.<br>🌙 Evening — gentle cleanse → one targeted treatment only if appropriate → moisturizer.<br><br>Keeping it simple makes it easier to tell what helps and what irritates.';
+ } else {
+   a='A useful starting point is to keep the routine simple and change one major thing at a time. If you tell me your main concern — for example breakouts, dryness, redness, or uneven-looking tone — I can explain the options in beginner-friendly language.';
+ }
+ if(profile && profile.pConcern) a += `<br><br><span class="small">Your saved profile says your main concern is <b>${escapeHtml(profile.pConcern)}</b>. I use that only to make this educational prototype more relevant.</span>`;
+ chat.insertAdjacentHTML('beforeend',`<div class="bubble bot">${a}</div>`);
+ input.value=''; chat.scrollTop=chat.scrollHeight;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')askCoach()});
+document.getElementById('jdate').valueAsDate=new Date();
+function saveJournal(){
+ const entries=JSON.parse(localStorage.getItem('skinCoachEntries')||'[]');
+ entries.unshift({date:document.getElementById('jdate').value,feel:document.getElementById('jfeel').value,notes:document.getElementById('jnotes').value});
+ localStorage.setItem('skinCoachEntries',JSON.stringify(entries));
+ document.getElementById('jnotes').value=''; renderEntries(); updateDashboard(); showToast('Journal entry saved ✓'); loadProfile();
+}
+
+function saveProfile(){
+ const profile={feel:document.getElementById('pFeel').value, pConcern:document.getElementById('pConcern').value, products:document.getElementById('pProducts').value};
+ localStorage.setItem('skinCoachProfile',JSON.stringify(profile));
+ document.getElementById('profileSaved').textContent='✓ Saved on this device.';
+}
+function loadProfile(){
+ const x=getProfile(); if(!x)return;
+ document.getElementById('pFeel').value=x.feel||'Balanced';
+ document.getElementById('pConcern').value=x.pConcern||'Keeping skin comfortable';
+ document.getElementById('pProducts').value=x.products||'';
+}
+function analyzeProduct(){
+ const raw=document.getElementById('productText').value.trim();
+ if(!raw){document.getElementById('productResult').innerHTML='<div class="card"><p>Please paste a product name or ingredient list first.</p></div>';return;}
+ const aliases={'bha':'Salicylic acid','vitamin b3':'Niacinamide','glycerin':'Glycerin','hyaluronic':'Hyaluronic acid','vitamin c':'Vitamin C','benzoyl':'Benzoyl peroxide','azelaic':'Azelaic acid','retinol':'Retinoids'};
+ let normalized=raw.toLowerCase();
+ Object.keys(aliases).forEach(k=>{if(normalized.includes(k)) normalized+=' '+aliases[k].toLowerCase()});
+ const known=ingredients.filter(x=>normalized.includes(x.n.toLowerCase().replace(' acid','')));
+ let out='<div class="card"><h3>What I found</h3>';
+ if(!known.length) out+='<p>I do not recognize enough of the text to give a reliable ingredient explanation in this offline prototype. Try pasting the ingredient list rather than only the marketing description.</p>';
+ else {
+   known.forEach(x=>out+=`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><span class="tag">${x.t}</span><b>${x.n}</b><p>${x.d}</p></div>`);
+   out+='<p class="small" style="margin-top:14px"><b>Important:</b> Ingredient presence does not tell us the exact concentration, formulation, or whether a product is right for you. This is an educational screen, not a product safety guarantee.</p>';
+ }
+ out+='</div>';
+ document.getElementById('productResult').innerHTML=out;
+}
+function renderEntries(){
+ const entries=JSON.parse(localStorage.getItem('skinCoachEntries')||'[]');
+ document.getElementById('entries').innerHTML=entries.length?entries.map(e=>`<div class="card" style="margin-bottom:10px"><b>${e.date}</b> · ${e.feel}<p>${escapeHtml(e.notes||'No notes')}</p></div>`).join(''):'<div class="card"><p>No journal entries yet.</p></div>';
+}
+renderEntries();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body>
+</html>
